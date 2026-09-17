@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Relevé armoires cogénération</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap">
+<style>
+  :root{
+    --bg:#EDEFF2; --surface:#FFFFFF; --surface-2:#F5F7F9; --surface-3:#E7EBEF;
+    --ink:#131A21; --ink-2:#54666F; --ink-3:#7C8C96;
+    --line:#D3DAE0; --line-strong:#B6C0C8;
+    --accent:#1F6FB2;
+    --w-power:#5A463B; --w-230:#AE3F3C; --w-24:#1F6FB2; --w-bus:#2C7A4B; --w-earth:#7E8E14;
+    --warn:#A96A05; --warn-bg:#FBF1DC;
+    --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --sans:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;
+    --cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#0E141A; --surface:#151D25; --surface-2:#1A232C; --surface-3:#222D37;
+      --ink:#E6EDF2; --ink-2:#9BABB6; --ink-3:#798994;
+      --line:#293540; --line-strong:#3A4954;
+      --accent:#6BB4EC;
+      --w-power:#C9B4A5; --w-230:#E68079; --w-24:#6BB4EC; --w-bus:#6DC08D; --w-earth:#C2CF52;
+      --warn:#E0A83F; --warn-bg:#2A2214;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0E141A; --surface:#151D25; --surface-2:#1A232C; --surface-3:#222D37;
+    --ink:#E6EDF2; --ink-2:#9BABB6; --ink-3:#798994;
+    --line:#293540; --line-strong:#3A4954;
+    --accent:#6BB4EC;
+    --w-power:#C9B4A5; --w-230:#E68079; --w-24:#6BB4EC; --w-bus:#6DC08D; --w-earth:#C2CF52;
+    --warn:#E0A83F; --warn-bg:#2A2214;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;
+       -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding-inline:20px;padding-block:32px 56px}
+  h1,h2,h3{font-family:var(--cond);font-weight:700;text-wrap:balance;margin:0}
+  h1{font-size:clamp(30px,5.4vw,46px);line-height:1.04;letter-spacing:-.01em}
+  h2{font-size:clamp(20px,3vw,25px);letter-spacing:-.005em}
+  h3{font-size:16px;font-weight:600}
+  p{margin:0}
+  a{color:var(--accent)}
+
+  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+           color:var(--ink-3);display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:14px}
+  .lede{color:var(--ink-2);max-width:64ch;margin-top:14px;font-size:16px}
+
+  .caveat{display:flex;gap:10px;align-items:flex-start;margin-top:20px;padding:11px 14px;
+          background:var(--warn-bg);border-left:3px solid var(--warn);border-radius:0 4px 4px 0;
+          font-size:13.5px;color:var(--ink-2);max-width:70ch}
+  .caveat b{color:var(--ink);font-weight:600}
+
+  /* ---- compteurs ---- */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:1px;margin:34px 0 0;
+         background:var(--line);border:1px solid var(--line);border-radius:5px;overflow:hidden}
+  .tile{background:var(--surface);padding:14px 16px}
+  .tile .n{font-family:var(--mono);font-size:26px;font-weight:500;letter-spacing:-.02em;
+           font-variant-numeric:tabular-nums;line-height:1.1}
+  .tile .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+           color:var(--ink-3);margin-top:5px}
+
+  /* ---- sections ---- */
+  section{margin-top:52px}
+  .sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;
+            border-bottom:1px solid var(--line-strong);padding-bottom:9px;margin-bottom:20px}
+  .sec-head .num{font-family:var(--mono);font-size:12px;color:var(--ink-3);letter-spacing:.08em}
+  .sec-head .sub{font-size:13.5px;color:var(--ink-2);margin-left:auto}
+
+  /* ---- synoptique ---- */
+  .diagram{border:1px solid var(--line);background:var(--surface);border-radius:5px;overflow-x:auto}
+  .diagram svg{display:block;min-width:760px;width:100%;height:auto}
+  svg text{font-family:var(--mono);fill:var(--ink)}
+  svg .rep{font-size:11.5px;font-weight:600;letter-spacing:.02em}
+  svg .sub{font-size:10px;fill:var(--ink-2)}
+  svg .cap{font-size:9.5px;letter-spacing:.11em;fill:var(--ink-3)}
+  svg .node rect{fill:var(--surface-2);stroke-width:1.4}
+  svg .lead{fill:none;stroke-width:1.4}
+  svg .dot{stroke:none}
+  .power rect,.power .lead{stroke:var(--w-power)} .power .dot{fill:var(--w-power)}
+  .v230 rect,.v230 .lead{stroke:var(--w-230)} .v230 .dot{fill:var(--w-230)}
+  .v24 rect,.v24 .lead{stroke:var(--w-24)} .v24 .dot{fill:var(--w-24)}
+  .bus rect,.bus .lead{stroke:var(--w-bus)} .bus .dot{fill:var(--w-bus)}
+  svg .bar{fill:var(--surface-3);stroke-width:1.4}
+  svg .dash{stroke-dasharray:4 3}
+
+  .legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-family:var(--mono);
+          font-size:11px;color:var(--ink-2)}
+  .legend span{display:flex;align-items:center;gap:7px}
+  .legend i{width:16px;height:0;border-top:2.5px solid currentColor;display:block}
+
+  /* ---- filtres ---- */
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+  input[type=search]{font-family:var(--mono);font-size:13px;padding:8px 11px;border:1px solid var(--line-strong);
+    background:var(--surface);color:var(--ink);border-radius:4px;min-width:200px;flex:1 1 200px}
+  input[type=search]::placeholder{color:var(--ink-3)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;padding:7px 11px;border-radius:999px;
+        border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-2);cursor:pointer}
+  .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .chip:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* ---- tableaux ---- */
+  .tbl-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:5px;background:var(--surface)}
+  table{border-collapse:collapse;width:100%;min-width:640px;font-size:13.5px}
+  caption{text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;
+          color:var(--ink-3);padding:13px 14px 7px}
+  th{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);
+     text-align:left;font-weight:500;padding:8px 14px;border-bottom:1px solid var(--line-strong);
+     background:var(--surface-2);position:sticky;top:0}
+  td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  .r-rail td{background:var(--surface-2);font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;
+             text-transform:uppercase;color:var(--ink-2);padding:9px 14px}
+  td.rep{font-family:var(--mono);font-weight:600;white-space:nowrap}
+  td.ref{font-family:var(--mono);font-size:12.5px;color:var(--ink-2)}
+  td.qty{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-2);width:1%}
+  .stripe{display:inline-block;width:3px;height:1em;vertical-align:-.15em;margin-right:8px;border-radius:2px}
+  .s-power{background:var(--w-power)}.s-v230{background:var(--w-230)}.s-v24{background:var(--w-24)}
+  .s-bus{background:var(--w-bus)}.s-earth{background:var(--w-earth)}
+  .q{font-family:var(--mono);font-size:10.5px;color:var(--warn);border:1px solid var(--warn);
+     border-radius:3px;padding:0 4px;margin-left:6px;white-space:nowrap}
+  .empty{padding:22px 14px;color:var(--ink-3);font-family:var(--mono);font-size:12.5px}
+
+  /* ---- à vérifier ---- */
+  .checks{list-style:none;padding:0;margin:0;display:grid;gap:1px;background:var(--line);
+          border:1px solid var(--line);border-radius:5px;overflow:hidden}
+  .checks li{background:var(--surface);padding:12px 15px;font-size:14px;color:var(--ink-2);
+             display:flex;gap:12px;align-items:flex-start}
+  .checks code{font-family:var(--mono);font-size:12.5px;color:var(--ink);background:var(--surface-3);
+               padding:1px 5px;border-radius:3px}
+  .checks .tag{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;
+               color:var(--ink-3);flex:0 0 68px;padding-top:3px}
+
+  footer{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);
+         font-family:var(--mono);font-size:11.5px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:6px 18px}
+  @media (prefers-reduced-motion:no-preference){.chip{transition:background .12s,color .12s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">
+      <span>Relevé photographique</span><span>·</span><span>4 vues</span><span>·</span>
+      <span>17.09.2026</span><span>·</span><span>Test</span>
+    </div>
+    <h1>Relevé armoires<br>cogénération gaz</h1>
+    <p class="lede">
+      Inventaire et synoptique reconstitués à partir de quatre photos d'armoires : le TGBT et ses départs,
+      le coffret de distribution 24 V et relayage, et l'armoire d'automatisme (bus WAGO, interfaces ABE7,
+      télégestion eWON). Le repérage terrain — <span style="font-family:var(--mono);font-size:13px">GE1/GE2,
+      PPE huile neuve/usée, PPE glycol, compteur prod / récup, V3V aéro HT</span> — situe l'installation :
+      deux groupes gaz avec récupération de chaleur.
+    </p>
+    <div class="caveat">
+      <span>⚠</span>
+      <p><b>Lecture photo, à recouper sur site.</b> Les calibres et références proviennent des étiquettes
+      visibles ; les repères douteux sont marqués <span class="q">à confirmer</span> dans les tableaux et
+      listés en fin de page. Ce document n'est pas un schéma unifilaire contractuel.</p>
+    </div>
+  </header>
+
+  <div class="tiles" id="tiles">
+    <div class="tile"><div class="n" id="t-total">—</div><div class="k">appareils</div></div>
+    <div class="tile"><div class="n" id="t-prot">—</div><div class="k">protections</div></div>
+    <div class="tile"><div class="n" id="t-relais">—</div><div class="k">relais &amp; contacteurs</div></div>
+    <div class="tile"><div class="n" id="t-auto">—</div><div class="k">modules E/S &amp; bus</div></div>
+    <div class="tile"><div class="n">3</div><div class="k">armoires</div></div>
+  </div>
+
+  <section>
+    <div class="sec-head">
+      <span class="num">01</span><h2>Synoptique</h2>
+      <span class="sub">Arborescence reconstituée — arrivée, départs, chaîne 24 V, automatisme</span>
+    </div>
+
+    <div class="diagram">
+      <svg viewBox="0 0 1024 636" role="img" aria-label="Synoptique : de l'arrivée 400 V au bus WAGO et à la télégestion">
+        <!-- arrivée -->
+        <g class="node power">
+          <rect x="392" y="16" width="240" height="30" rx="3"/>
+          <text class="rep" x="412" y="35">Réseau 400 V tri + N</text>
+          <path class="lead" d="M512 46 V78"/>
+          <rect x="362" y="78" width="300" height="44" rx="3"/>
+          <text class="rep" x="378" y="98">IG01 — inter-sectionneur général</text>
+          <text class="sub" x="378" y="113">armoire C · cadenassable</text>
+          <path class="lead" d="M512 122 V154"/>
+        </g>
+
+        <!-- jeu de barres -->
+        <g class="power">
+          <rect class="bar" x="30" y="154" width="964" height="28" rx="3" stroke="currentColor" style="stroke:var(--w-power)"/>
+          <text class="rep" x="44" y="173">JEU DE BARRES CUIVRE — 4 barres sous capot PMMA</text>
+          <text class="sub" x="720" y="173">répartition armoire C</text>
+        </g>
+
+        <!-- départs -->
+        <g class="power">
+          <path class="lead" d="M120 182 V232"/><circle class="dot" cx="120" cy="232" r="2.6"/>
+          <path class="lead" d="M316 182 V232"/><circle class="dot" cx="316" cy="232" r="2.6"/>
+          <rect x="30" y="232" width="180" height="74" rx="3"/>
+          <text class="rep" x="42" y="252">Groupes gaz GE1 / GE2</text>
+          <text class="sub" x="42" y="268">D30 · D30A — C60N C50</text>
+          <text class="sub" x="42" y="282">DM31 · DM32 — GV2ME14</text>
+          <text class="sub" x="42" y="296">compresseurs + EV gaz</text>
+          <rect x="226" y="232" width="180" height="74" rx="3"/>
+          <text class="rep" x="238" y="252">Motorisations hydrau.</text>
+          <text class="sub" x="238" y="268">DM001 · DM01 → DM04</text>
+          <text class="sub" x="238" y="282">KM001 · KM01 → KM04</text>
+          <text class="sub" x="238" y="296">PPE huile · glycol · air</text>
+        </g>
+        <g class="v230">
+          <path class="lead" d="M512 182 V232"/><circle class="dot" cx="512" cy="232" r="2.6"/>
+          <path class="lead" d="M708 182 V232"/><circle class="dot" cx="708" cy="232" r="2.6"/>
+          <path class="lead" d="M904 182 V232"/><circle class="dot" cx="904" cy="232" r="2.6"/>
+          <rect x="422" y="232" width="180" height="74" rx="3"/>
+          <text class="rep" x="434" y="252">Éclairage &amp; prises</text>
+          <text class="sub" x="434" y="268">D01 → D26 · D40/D41 Vigi</text>
+          <text class="sub" x="434" y="282">PC01 · désenfumage · BAES</text>
+          <text class="sub" x="434" y="296">4 × LC1D09 télécommande</text>
+          <rect x="618" y="232" width="180" height="74" rx="3"/>
+          <text class="rep" x="630" y="252">Comptage &amp; régulation</text>
+          <text class="sub" x="630" y="268">D71 → D76 — coffret EP</text>
+          <text class="sub" x="630" y="282">CPI01 Vigilohm (CPI)</text>
+          <text class="sub" x="630" y="296">intrusion · contrôle accès</text>
+          <rect x="814" y="232" width="180" height="74" rx="3"/>
+          <text class="rep" x="826" y="252">Transformation</text>
+          <text class="sub" x="826" y="268">TR02 · 400/600 VA</text>
+          <text class="sub" x="826" y="282">AL01 — 24 V DC 10 A</text>
+          <text class="sub" x="826" y="296">armoire B</text>
+        </g>
+
+        <!-- rail 24 V -->
+        <g class="v24">
+          <path class="lead" d="M904 306 V348"/>
+          <rect class="bar" x="30" y="348" width="964" height="26" rx="3" style="stroke:var(--w-24)"/>
+          <text class="rep" x="44" y="366">RAIL 24 V DC — commande · IG02 · D51 → D66</text>
+          <text class="sub" x="742" y="366">armoire B — distribution 24 V</text>
+          <path class="lead" d="M175 374 V416"/><circle class="dot" cx="175" cy="416" r="2.6"/>
+          <path class="lead" d="M505 374 V416"/><circle class="dot" cx="505" cy="416" r="2.6"/>
+          <rect x="30" y="416" width="290" height="66" rx="3"/>
+          <text class="rep" x="44" y="436">Relayage KA — 18 relais</text>
+          <text class="sub" x="44" y="452">KA01A → KA10 · KA20 → KA24</text>
+          <text class="sub" x="44" y="467">Omron MY4 24 V DC + T1 / T2 (tempos)</text>
+        </g>
+        <g class="bus">
+          <rect x="360" y="416" width="290" height="66" rx="3"/>
+          <text class="rep" x="374" y="436">Interfaces API T01 → T05</text>
+          <text class="sub" x="374" y="452">Telemecanique ABE7 — embase + 4 modules</text>
+          <text class="sub" x="374" y="467">nappes vers automate · rep. 200-215 / 300-315</text>
+          <rect x="690" y="416" width="304" height="66" rx="3"/>
+          <text class="rep" x="704" y="436">Bus WAGO</text>
+          <text class="sub" x="704" y="452">Coupleur 750-352 Ethernet</text>
+          <text class="sub" x="704" y="467">14 modules E/S + fin de bus — « bus wago »</text>
+          <path class="lead dash" d="M650 449 H690"/><circle class="dot" cx="688" cy="449" r="2.6"/>
+          <path class="lead dash" d="M842 482 V524"/><circle class="dot" cx="842" cy="524" r="2.6"/>
+        </g>
+        <g class="power">
+          <path class="lead" d="M175 482 V524"/><circle class="dot" cx="175" cy="524" r="2.6"/>
+          <rect x="30" y="524" width="290" height="58" rx="3"/>
+          <text class="rep" x="44" y="544">Contacteurs KM · EV · V3V</text>
+          <text class="sub" x="44" y="560">bobines 24 V — vannes 3 voies, électrovannes gaz</text>
+          <text class="sub" x="44" y="574">volets désenfumage</text>
+        </g>
+        <g class="bus">
+          <rect x="690" y="524" width="304" height="58" rx="3"/>
+          <text class="rep" x="704" y="544">Télégestion eWON</text>
+          <text class="sub" x="704" y="560">Flexy (armoire A) · eWON 2001 (armoire B)</text>
+          <text class="sub" x="704" y="574">accès distant VPN + ligne série</text>
+        </g>
+        <text class="cap" x="30" y="614">A · AUTOMATISME  —  B · 24 V &amp; RELAYAGE  —  C · TGBT / PUISSANCE</text>
+        <text class="cap" x="742" y="614">TRAIT PLEIN : PUISSANCE  ·  TIRETS : SIGNAL</text>
+      </svg>
+    </div>
+    <div class="legend">
+      <span style="color:var(--w-power)"><i></i>400 V tri — puissance</span>
+      <span style="color:var(--w-230)"><i></i>230 V mono — départs</span>
+      <span style="color:var(--w-24)"><i></i>24 V DC — commande</span>
+      <span style="color:var(--w-bus)"><i></i>signal / bus automate</span>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="num">02</span><h2>Inventaire par armoire</h2>
+      <span class="sub" id="count-label">—</span>
+    </div>
+
+    <div class="controls">
+      <input type="search" id="q" placeholder="Rechercher un repère, une réf., une fonction…" aria-label="Rechercher dans l'inventaire">
+      <div class="chips" role="group" aria-label="Filtrer par circuit">
+        <button class="chip" data-f="all" aria-pressed="true">Tout</button>
+        <button class="chip" data-f="power" aria-pressed="false">Puissance</button>
+        <button class="chip" data-f="v230" aria-pressed="false">230 V</button>
+        <button class="chip" data-f="v24" aria-pressed="false">24 V</button>
+        <button class="chip" data-f="bus" aria-pressed="false">Automatisme</button>
+      </div>
+    </div>
+
+    <div id="tables"></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="num">03</span><h2>Points à vérifier sur site</h2>
+      <span class="sub">Lectures partielles ou masquées sur les photos</span>
+    </div>
+    <ul class="checks">
+      <li><span class="tag">Armoire A</span><span>Le module noir à droite de l'eWON Flexy n'est pas identifiable (étiquette de côté) — probablement une alimentation ou un switch. Relever la référence et son départ d'alimentation.</span></li>
+      <li><span class="tag">Armoire A</span><span>Le nombre exact de modules d'E/S WAGO est estimé à <code>14</code> + fin de bus : les repères de bornes sont illisibles. Un relevé de la configuration du coupleur <code>750-352</code> donnerait l'image process exacte.</span></li>
+      <li><span class="tag">Armoire A</span><span>Repères manuscrits <code>BN04</code> et <code>BP03</code> au-dessus du rail WAGO : signification à confirmer (n° de boîte/bâtiment ?). Ils ne correspondent à aucune étiquette imprimée.</span></li>
+      <li><span class="tag">Armoire B</span><span>Le disjoncteur entre <code>D55</code> et <code>D61</code>, lu <code>ST1</code>, porte une référence différente du reste de la rangée — vérifier s'il s'agit d'un parafoudre ou d'un inter général de rangée.</span></li>
+      <li><span class="tag">Armoire B</span><span>Le second transformateur (Legrand 44236, 400/600 VA, 230-400 V → 24/48 V) n'a pas de repère visible : à étiqueter (<code>TR01</code> ?) pour cohérence avec <code>TR02</code>.</span></li>
+      <li><span class="tag">Armoire B</span><span>Relais <code>KA07B</code> isolé à droite du rail bas, et <code>KA24</code> sans voyant : contrôler le doublement A/B des relais <code>KA01</code>, <code>KA04</code> et <code>KA07</code>.</span></li>
+      <li><span class="tag">Armoire C</span><span>Les quatre départs électrovannes compresseurs lus <code>D321</code> / <code>D322</code> / <code>D32A</code> se recoupent avec les repères des contacteurs de la rangée éclairage — numérotation à trancher au schéma.</span></li>
+      <li><span class="tag">Armoire C</span><span><code>DE1E</code> (IMO 84C1N04A C4) et le <code>DT40 C2</code> voisin ne portent pas d'étiquette de fonction, contrairement au reste de l'armoire.</span></li>
+      <li><span class="tag">Global</span><span>Deux repères manuscrits au feutre sur les traverses (<code>D73 coffret EP</code>, <code>D74 centrale DI</code>, <code>+ contrôle d'accès</code>) ne figurent pas sur les porte-étiquettes : à reprendre en étiquetage définitif.</span></li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>Relevé armoires cogénération</span><span>·</span>
+    <span>source : 4 photos site</span><span>·</span>
+    <span>17.09.2026</span><span>·</span>
+    <span>document de travail — test</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var K = {power:'Puissance 400 V', v230:'230 V', v24:'24 V DC', bus:'Automatisme', earth:'Terre'};
+  var D = [
+    // ---------- ARMOIRE C : TGBT ----------
+    {a:'C', rail:'Arrivée & répartition', rep:'IG01', ref:'Inter-sectionneur général', q:1, k:'power', f:'Coupure générale de l’armoire, en amont du jeu de barres'},
+    {a:'C', rail:'Arrivée & répartition', rep:'—', ref:'Jeu de barres cuivre 4 barres', q:1, k:'power', f:'Répartition sous capot transparent, repérage par cosses colorées'},
+
+    {a:'C', rail:'Désenfumage & groupes gaz', rep:'D001', ref:'Merlin Gerin C60L MA 4,3 A', q:1, k:'power', f:'Désenfumage — protection moteur (magnéto uniquement)'},
+    {a:'C', rail:'Désenfumage & groupes gaz', rep:'D30', ref:'Merlin Gerin C60N C50 tétra', q:1, k:'power', f:'Module de commande GE1'},
+    {a:'C', rail:'Désenfumage & groupes gaz', rep:'D30A', ref:'Merlin Gerin C60N C50 tétra', q:1, k:'power', f:'Module de commande GE2'},
+    {a:'C', rail:'Désenfumage & groupes gaz', rep:'DM31', ref:'Telemecanique GV2ME14 (6-10 A)', q:1, k:'power', f:'Compresseur gaz GE1 — disjoncteur-moteur'},
+    {a:'C', rail:'Désenfumage & groupes gaz', rep:'DM32', ref:'Telemecanique GV2ME14 (6-10 A)', q:1, k:'power', f:'Compresseur gaz GE2 — disjoncteur-moteur'},
+    {a:'C', rail:'Désenfumage & groupes gaz', rep:'D321 / D322', ref:'Merlin Gerin C60N C2-C4', q:2, k:'v230', f:'Départs compresseurs GE1 / GE2', c:1},
+    {a:'C', rail:'Désenfumage & groupes gaz', rep:'D32A', ref:'Merlin Gerin C60N C2-C4', q:2, k:'v230', f:'Électrovannes compresseurs GE1 / GE2', c:1},
+
+    {a:'C', rail:'Éclairages (télécommande BAES 24 V)', rep:'D01', ref:'Merlin Gerin C60N C2', q:1, k:'v230', f:'Éclairage local groupes'},
+    {a:'C', rail:'Éclairages (télécommande BAES 24 V)', rep:'D10', ref:'Merlin Gerin C60N C16 + Vigi', q:1, k:'v230', f:'Éclairage local HT/BT — différentiel 300 mA'},
+    {a:'C', rail:'Éclairages (télécommande BAES 24 V)', rep:'D11 → D14', ref:'Merlin Gerin C60N C4-C10', q:4, k:'v230', f:'Éclairage sécurité, extérieur, hydraulique'},
+    {a:'C', rail:'Éclairages (télécommande BAES 24 V)', rep:'D18', ref:'Merlin Gerin C60N C10', q:1, k:'v230', f:'Départ éclairage complémentaire'},
+    {a:'C', rail:'Éclairages (télécommande BAES 24 V)', rep:'LC1D09 ×4', ref:'Telemecanique LC1D09 24 V', q:4, k:'v24', f:'Contacteurs de télécommande éclairage / BAES'},
+
+    {a:'C', rail:'Prises, ventilation, isolement', rep:'D15', ref:'Merlin Gerin C60N C20', q:1, k:'v230', f:'PC local hydraulique'},
+    {a:'C', rail:'Prises, ventilation, isolement', rep:'D40', ref:'Merlin Gerin C60N + Vigi C60', q:1, k:'v230', f:'Ventilateur arrière (ventillo AR)'},
+    {a:'C', rail:'Prises, ventilation, isolement', rep:'D41', ref:'Merlin Gerin C60N + Vigi C60', q:1, k:'v230', f:'Éclairage arrière (ECL AR)'},
+    {a:'C', rail:'Prises, ventilation, isolement', rep:'PC01', ref:'Prise 2P+T 16 A', q:1, k:'v230', f:'Prise de service en façade d’armoire'},
+    {a:'C', rail:'Prises, ventilation, isolement', rep:'D50 / D60 / D70', ref:'Merlin Gerin C60N C20-C30', q:3, k:'v230', f:'Départs sous-tableaux'},
+    {a:'C', rail:'Prises, ventilation, isolement', rep:'CPI01', ref:'Merlin Gerin Vigilohm', q:1, k:'earth', f:'Contrôleur permanent d’isolement (report défaut)'},
+
+    {a:'C', rail:'Départs techniques', rep:'D16 / D17', ref:'Merlin Gerin C60N C16-C18', q:2, k:'v230', f:'PC local HT/BT, convecteurs'},
+    {a:'C', rail:'Départs techniques', rep:'D20 / D21', ref:'Merlin Gerin C60N C6-C16 (+ Vigi)', q:2, k:'v230', f:'Chargeur batterie, EV gaz / poste gaz'},
+    {a:'C', rail:'Départs techniques', rep:'D22 / D23', ref:'Merlin Gerin C60N C16 (+ Vigi)', q:2, k:'v230', f:'Coffret ITI, chauffe-eau'},
+    {a:'C', rail:'Départs techniques', rep:'D24 → D26', ref:'Merlin Gerin C60N C10', q:3, k:'v230', f:'AR auxiliaire, détecteur de fuite'},
+    {a:'C', rail:'Départs techniques', rep:'KM32 / KM32A', ref:'Telemecanique LC1D18', q:2, k:'power', f:'Contacteurs de départ (asservissement)'},
+
+    {a:'C', rail:'Motorisations hydrauliques', rep:'DM001', ref:'Telemecanique GV2ME10 (4-6,3 A)', q:1, k:'power', f:'Désenfumage — moteur volet / extracteur'},
+    {a:'C', rail:'Motorisations hydrauliques', rep:'DM01', ref:'Telemecanique GV2ME10 (4-6,3 A)', q:1, k:'power', f:'Pompe glycol (PPE glycol)'},
+    {a:'C', rail:'Motorisations hydrauliques', rep:'DM02', ref:'Telemecanique GV2ME10 (4-6,3 A)', q:1, k:'power', f:'Pompe huile usée'},
+    {a:'C', rail:'Motorisations hydrauliques', rep:'DM03', ref:'Telemecanique GV2ME10 (4-6,3 A)', q:1, k:'power', f:'Pompe huile neuve'},
+    {a:'C', rail:'Motorisations hydrauliques', rep:'DM04', ref:'Telemecanique GV2ME20 (13-18 A)', q:1, k:'power', f:'Caisson d’air neuf'},
+    {a:'C', rail:'Motorisations hydrauliques', rep:'KM001 → KM03', ref:'Telemecanique LC1D09 24 V', q:4, k:'power', f:'Contacteurs désenfumage, glycol, huiles'},
+    {a:'C', rail:'Motorisations hydrauliques', rep:'KM04', ref:'Telemecanique LC1D18 24 V', q:1, k:'power', f:'Contacteur caisson d’air neuf'},
+    {a:'C', rail:'Motorisations hydrauliques', rep:'DE1E', ref:'IMO 84C1N04A C4', q:1, k:'v230', f:'Départ non étiqueté — fonction à confirmer', c:1},
+    {a:'C', rail:'Motorisations hydrauliques', rep:'—', ref:'Schneider DT40 C2', q:1, k:'v230', f:'Départ auxiliaire ph+N', c:1},
+
+    {a:'C', rail:'Comptage, régulation, sûreté', rep:'D71', ref:'Merlin Gerin Multi9 3 A ph+N', q:1, k:'v230', f:'Coffret EP (éclairage public / extérieur)'},
+    {a:'C', rail:'Comptage, régulation, sûreté', rep:'D72 / D73', ref:'Merlin Gerin Multi9 1-2 A ph+N', q:2, k:'v230', f:'Compteur production, compteur récupération'},
+    {a:'C', rail:'Comptage, régulation, sûreté', rep:'D74 / D75', ref:'Merlin Gerin Multi9 1-2 A ph+N', q:2, k:'v230', f:'Régulation V3V, débitmètre récupération'},
+    {a:'C', rail:'Comptage, régulation, sûreté', rep:'D76', ref:'Merlin Gerin Multi9 2 A ph+N', q:1, k:'v230', f:'V3V aéro HT'},
+    {a:'C', rail:'Comptage, régulation, sûreté', rep:'—', ref:'Schneider iC60N C4 / C2', q:2, k:'v230', f:'Alarme intrusion, contrôle d’accès (étiquetage manuscrit)'},
+    {a:'C', rail:'Comptage, régulation, sûreté', rep:'—', ref:'Borniers de raccordement', q:1, k:'earth', f:'Deux rangées de borniers terrain en pied d’armoire'},
+
+    // ---------- ARMOIRE B : 24 V & relayage ----------
+    {a:'B', rail:'Transformation & alimentation', rep:'TR02', ref:'Transformateur de commande Legrand', q:1, k:'v230', f:'230 V → 24 V, protégé par capot à bornes'},
+    {a:'B', rail:'Transformation & alimentation', rep:'—', ref:'Legrand 44236 — 400/600 VA', q:1, k:'v230', f:'230-400 V → 24/48 V, sans repère visible', c:1},
+    {a:'B', rail:'Transformation & alimentation', rep:'AL01', ref:'Legrand 466 24', q:1, k:'v24', f:'Alimentation à découpage 100-240 V AC → 24 V DC 10 A'},
+
+    {a:'B', rail:'Protections « V3V HT BT »', rep:'D51 → D55', ref:'Merlin Gerin DT40 C6-C18 ph+N', q:5, k:'v230', f:'Départs V3V et auxiliaires basse puissance'},
+    {a:'B', rail:'Protections « V3V HT BT »', rep:'ST1', ref:'Inter / parafoudre (réf. partielle)', q:1, k:'v230', f:'Appareil de tête de rangée — à identifier', c:1},
+    {a:'B', rail:'Protections « V3V HT BT »', rep:'D61 → D66', ref:'Merlin Gerin C60N C2-C10', q:6, k:'v230', f:'Départs « boost EP » ×2 et commandes'},
+
+    {a:'B', rail:'Relayage 24 V DC', rep:'IG02', ref:'Legrand 048 80 — 100 A', q:1, k:'v24', f:'Inter + répartiteur de rangée (Icc 20 kA)'},
+    {a:'B', rail:'Relayage 24 V DC', rep:'KA01A / KA01B', ref:'Omron MY4 24 V DC + embase', q:2, k:'v24', f:'Relais de commande doublés'},
+    {a:'B', rail:'Relayage 24 V DC', rep:'KA02A / KA03A', ref:'Omron MY4 24 V DC + embase', q:2, k:'v24', f:'Relais de commande'},
+    {a:'B', rail:'Relayage 24 V DC', rep:'KA04A / KA04B', ref:'Omron MY4 24 V DC + embase', q:2, k:'v24', f:'Relais de commande doublés'},
+    {a:'B', rail:'Relayage 24 V DC', rep:'KA05A → KA07A', ref:'Omron MY4 24 V DC + embase', q:3, k:'v24', f:'Relais de commande'},
+    {a:'B', rail:'Relayage 24 V DC', rep:'KA08 → KA10', ref:'Omron MY4 24 V DC + embase', q:3, k:'v24', f:'Relais de commande'},
+    {a:'B', rail:'Relayage 24 V DC', rep:'KA20 → KA23A', ref:'Omron MY4 24 V DC + embase', q:4, k:'v24', f:'Relais rangée basse'},
+    {a:'B', rail:'Relayage 24 V DC', rep:'KA24', ref:'Relais 24 V DC (sans voyant)', q:1, k:'v24', f:'Relais rangée basse — type à confirmer', c:1},
+    {a:'B', rail:'Relayage 24 V DC', rep:'KA07B', ref:'Omron MY4 24 V DC + embase', q:1, k:'v24', f:'Relais déporté en extrémité de rail'},
+    {a:'B', rail:'Relayage 24 V DC', rep:'T1 / T2', ref:'Temporisateurs 24 V DC (RCL)', q:2, k:'v24', f:'Temporisations de séquence, molettes de réglage'},
+    {a:'B', rail:'Télégestion', rep:'—', ref:'eWON 2001', q:1, k:'bus', f:'Passerelle de télémaintenance — Ethernet + liaison série RS232'},
+
+    // ---------- ARMOIRE A : automatisme ----------
+    {a:'A', rail:'Niveau 1 — télégestion', rep:'—', ref:'eWON Flexy', q:1, k:'bus', f:'Routeur / passerelle VPN de télégestion, 2 liaisons Ethernet actives'},
+    {a:'A', rail:'Niveau 1 — télégestion', rep:'—', ref:'Module non identifié (étiquette de côté)', q:1, k:'bus', f:'Alimentation ou switch — référence à relever', c:1},
+    {a:'A', rail:'Niveau 1 — télégestion', rep:'—', ref:'Bornier de terre Socomec + rail nu', q:1, k:'earth', f:'Mise à la terre des platines, rail de réserve'},
+
+    {a:'A', rail:'Niveau 2 — interfaces API', rep:'T05', ref:'Telemecanique ABE7', q:1, k:'bus', f:'Embase de raccordement pré-câblée, repères 200-215 / 300-315'},
+    {a:'A', rail:'Niveau 2 — interfaces API', rep:'T01', ref:'Module interface ABE7 16 voies', q:1, k:'bus', f:'Interface à relais/LED, nappe vers automate'},
+
+    {a:'A', rail:'Niveau 3 — bus WAGO', rep:'—', ref:'WAGO 750-352', q:1, k:'bus', f:'Coupleur de bus de terrain Ethernet (étiquette « bus wago »)'},
+    {a:'A', rail:'Niveau 3 — bus WAGO', rep:'—', ref:'Modules E/S WAGO 750-xxx', q:14, k:'bus', f:'Entrées/sorties TOR, voyants verts actifs — quantité estimée', c:1},
+    {a:'A', rail:'Niveau 3 — bus WAGO', rep:'—', ref:'Module de fin de bus', q:1, k:'bus', f:'Terminaison de l’îlot WAGO'},
+    {a:'A', rail:'Niveau 3 — bus WAGO', rep:'BN04 / BP03', ref:'Repères manuscrits', q:2, k:'bus', f:'Marquage au feutre sur traverse — signification à confirmer', c:1},
+    {a:'A', rail:'Niveau 3 — bus WAGO', rep:'—', ref:'Sectionneurs porte-fusibles + borniers', q:1, k:'v24', f:'Sectionnement des boucles de mesure en sortie de bus'},
+
+    {a:'A', rail:'Niveau 4 — interfaces API', rep:'T02 / T03 / T04', ref:'Modules interface ABE7', q:3, k:'bus', f:'Interfaces d’E/S déportées, nappes + borniers terrain'},
+    {a:'A', rail:'Niveau 4 — interfaces API', rep:'—', ref:'Borniers de raccordement', q:1, k:'earth', f:'Rangée terrain en pied d’armoire'}
+  ];
+
+  var ARM = [
+    {id:'C', t:'Armoire C — TGBT & puissance', s:'Arrivée générale, jeu de barres, départs moteurs et éclairages (photos 3 et 4 : même armoire, parties haute et basse)'},
+    {id:'B', t:'Armoire B — Distribution 24 V & relayage', s:'Transformation, protections de commande, relais Omron, télémaintenance eWON 2001'},
+    {id:'A', t:'Armoire A — Automatisme & télégestion', s:'Bus WAGO, interfaces ABE7 T01 → T05, passerelle eWON Flexy'}
+  ];
+
+  var host = document.getElementById('tables');
+  var filter = 'all', query = '';
+
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+
+  function match(d){
+    if(filter!=='all' && d.k!==filter) return false;
+    if(!query) return true;
+    return (d.rep+' '+d.ref+' '+d.f+' '+d.rail+' '+d.a).toLowerCase().indexOf(query)>-1;
+  }
+
+  function render(){
+    var html = '', shown = 0;
+    ARM.forEach(function(arm){
+      var rows = D.filter(function(d){return d.a===arm.id && match(d)});
+      if(!rows.length) return;
+      var n = rows.reduce(function(s,d){return s+d.q},0);
+      shown += n;
+      html += '<div class="tbl-scroll" style="margin-bottom:22px"><table>';
+      html += '<caption>'+esc(arm.t)+' — '+n+' appareils · '+esc(arm.s)+'</caption>';
+      html += '<thead><tr><th>Repère</th><th>Référence</th><th>Fonction</th><th style="text-align:right">Qté</th></tr></thead><tbody>';
+      var rail = null;
+      rows.forEach(function(d){
+        if(d.rail!==rail){rail=d.rail;html+='<tr class="r-rail"><td colspan="4">'+esc(rail)+'</td></tr>'}
+        html += '<tr><td class="rep"><span class="stripe s-'+d.k+'" title="'+K[d.k]+'"></span>'+esc(d.rep)+'</td>'
+             +  '<td class="ref">'+esc(d.ref)+'</td>'
+             +  '<td>'+esc(d.f)+(d.c?'<span class="q">à confirmer</span>':'')+'</td>'
+             +  '<td class="qty">'+d.q+'</td></tr>';
+      });
+      html += '</tbody></table></div>';
+    });
+    host.innerHTML = html || '<div class="tbl-scroll"><p class="empty">Aucun appareil ne correspond à ce filtre.</p></div>';
+    document.getElementById('count-label').textContent = shown + ' appareil' + (shown>1?'s':'') + ' affiché' + (shown>1?'s':'');
+  }
+
+  function sum(pred){return D.filter(pred).reduce(function(s,d){return s+d.q},0)}
+  document.getElementById('t-total').textContent  = sum(function(){return true});
+  document.getElementById('t-prot').textContent   = sum(function(d){return /C60|DT40|Multi9|iC60|GV2ME|IMO|Inter|Legrand 048/.test(d.ref)});
+  document.getElementById('t-relais').textContent = sum(function(d){return /Omron|LC1D|Relais|Temporisateurs/.test(d.ref)});
+  document.getElementById('t-auto').textContent   = sum(function(d){return d.k==='bus'});
+
+  document.getElementById('q').addEventListener('input', function(e){
+    query = e.target.value.trim().toLowerCase(); render();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(btn){
+    btn.addEventListener('click', function(){
+      filter = btn.dataset.f;
+      Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(b){
+        b.setAttribute('aria-pressed', String(b===btn));
+      });
+      render();
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
